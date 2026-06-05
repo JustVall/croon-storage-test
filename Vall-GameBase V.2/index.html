@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Croon - Storage</title>
+<link rel="icon" type="image/png" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary:#0a0a0b; --bg-secondary:#111114; --bg-card:#16161a;
+  --bg-card-hover:#1d1d23; --accent:#e8ff47; --accent-dim:rgba(232,255,71,.12);
+  --text-primary:#f0f0f0; --text-secondary:#888893; --text-muted:#4a4a55;
+  --border:rgba(255,255,255,.06); --border-hover:rgba(255,255,255,.12);
+  --red:#ff4757; --font-display:'Barlow Condensed',sans-serif;
+  --font-body:'Barlow',sans-serif; --header-h:64px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg-primary);color:var(--text-primary);font-family:var(--font-body);font-size:15px;line-height:1.6;min-height:100vh}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg-primary)}::-webkit-scrollbar-thumb{background:#333;border-radius:2px}
+
+/* HEADER */
+header{position:fixed;top:0;left:0;right:0;height:var(--header-h);background:rgba(10,10,11,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);z-index:1000;display:flex;align-items:center;padding:0 2rem;gap:2rem}
+.logo{font-family:var(--font-display);font-size:28px;font-weight:900;letter-spacing:-.5px;color:var(--text-primary);text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo span{display:inline-block;background:var(--accent);color:#0a0a0b;font-size:10px;font-weight:700;letter-spacing:2px;padding:2px 6px;border-radius:3px;vertical-align:middle}
+nav{display:flex;gap:0;margin-left:1rem}
+nav a{font-family:var(--font-body);font-size:14px;font-weight:500;color:var(--text-secondary);text-decoration:none;padding:6px 16px;border-radius:6px;transition:color .2s,background .2s;letter-spacing:.3px}
+nav a:hover,nav a.active{color:var(--text-primary);background:var(--border)}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+#cart-btn{position:relative;background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);font-family:var(--font-body);font-size:14px;font-weight:500;padding:8px 18px 8px 14px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .2s,border-color .2s}
+#cart-btn:hover{background:var(--bg-card-hover);border-color:var(--border-hover)}
+#cart-btn svg{width:18px;height:18px}
+#cart-count{position:absolute;top:-6px;right:-6px;background:var(--accent);color:#0a0a0b;font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;opacity:0;transform:scale(0);transition:opacity .2s,transform .2s}
+#cart-count.show{opacity:1;transform:scale(1)}
+.menu-toggle{display:none;background:none;border:1px solid var(--border);color:var(--text-primary);padding:7px 10px;border-radius:6px;cursor:pointer;font-size:16px;line-height:1}
+
+/* PAGES */
+.page{display:none;padding-top:var(--header-h);min-height:100vh}
+.page.active{display:block}
+
+/* HERO */
+.hero{position:relative;min-height:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 2rem 60px;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(232,255,71,.08) 0%,transparent 70%),radial-gradient(ellipse 40% 30% at 80% 60%,rgba(100,80,255,.05) 0%,transparent 60%);pointer-events:none}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse 80% 60% at 50% 50%,black,transparent);pointer-events:none}
+.hero-eyebrow{font-family:var(--font-display);font-size:13px;font-weight:600;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-bottom:20px;opacity:0;animation:fadeUp .6s .1s ease forwards}
+.hero h1{font-family:var(--font-display);font-size:clamp(42px,7vw,84px);font-weight:900;line-height:.95;letter-spacing:-1px;text-transform:uppercase;max-width:800px;opacity:0;animation:fadeUp .6s .2s ease forwards}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{margin-top:20px;font-size:16px;color:var(--text-secondary);max-width:480px;font-weight:300;opacity:0;animation:fadeUp .6s .3s ease forwards}
+.search-wrap{margin-top:36px;width:100%;max-width:600px;position:relative;opacity:0;animation:fadeUp .6s .4s ease forwards}
+.search-wrap svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--text-muted);pointer-events:none}
+#hero-search{width:100%;background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);font-family:var(--font-body);font-size:16px;padding:16px 18px 16px 50px;border-radius:12px;outline:none;transition:border-color .2s,background .2s}
+#hero-search::placeholder{color:var(--text-muted)}
+#hero-search:focus{border-color:rgba(232,255,71,.4);background:var(--bg-card-hover)}
+.hero-stats{display:flex;gap:40px;margin-top:40px;opacity:0;animation:fadeUp .6s .5s ease forwards}
+.hero-stat{text-align:center}
+.hero-stat strong{display:block;font-family:var(--font-display);font-size:32px;font-weight:800;color:var(--text-primary);line-height:1}
+.hero-stat span{font-size:12px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* SECTIONS */
+.section{padding:60px 2rem;max-width:1280px;margin:0 auto}
+.section-header{display:flex;align-items:baseline;gap:12px;margin-bottom:28px}
+.section-title{font-family:var(--font-display);font-size:28px;font-weight:800;text-transform:uppercase;letter-spacing:-.5px}
+.section-count{font-size:13px;color:var(--text-muted);background:var(--bg-card);border:1px solid var(--border);padding:2px 10px;border-radius:20px}
+
+/* BESTSELLERS */
+.bestsellers-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.bs-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s,background .2s;position:relative}
+.bs-card:hover{transform:translateY(-4px);border-color:var(--border-hover);background:var(--bg-card-hover)}
+.bs-thumb{width:100%;aspect-ratio:6/8;background:var(--bg-secondary);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.bs-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s ease}
+.bs-card:hover .bs-thumb img{transform:scale(1.04)}
+.bs-thumb-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:40px;font-weight:900;color:var(--text-muted);letter-spacing:-2px}
+.bs-thumb::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 50%,rgba(0,0,0,.6) 100%);pointer-events:none}
+.bs-badge{position:absolute;top:10px;left:10px;background:var(--accent);color:#0a0a0b;font-size:9px;font-weight:800;letter-spacing:1.5px;padding:3px 8px;border-radius:4px;text-transform:uppercase;z-index:2}
+.bs-body{padding:14px 14px 12px}
+.bs-title{font-family:var(--font-display);font-size:16px;font-weight:700;letter-spacing:.2px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bs-price{font-family:var(--font-display);font-size:14px;font-weight:700;color:var(--accent);margin-bottom:10px}
+
+/* BUTTONS */
+.btn-add{width:100%;background:transparent;border:1px solid var(--border);color:var(--text-secondary);font-family:var(--font-body);font-size:13px;font-weight:500;padding:7px 12px;border-radius:7px;cursor:pointer;transition:background .2s,border-color .2s,color .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-add:hover,.btn-add.added{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+.btn-add svg{width:14px;height:14px}
+
+/* ALPHA NAV */
+.alpha-nav{padding:32px 2rem 0;max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border)}
+.alpha-label{font-size:11px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase;font-weight:600;margin-bottom:4px}
+.alpha-row{display:flex;flex-wrap:wrap;gap:6px}
+.alpha-btn{background:var(--bg-card);border:1px solid var(--border);color:var(--text-secondary);font-family:var(--font-display);font-size:15px;font-weight:700;width:38px;height:38px;border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s,border-color .15s,color .15s;letter-spacing:.5px}
+.alpha-btn:hover{background:var(--bg-card-hover);border-color:var(--border-hover);color:var(--text-primary)}
+.alpha-btn.active{background:var(--accent);border-color:var(--accent);color:#0a0a0b}
+
+/* CATALOG (no thumbnail) */
+.catalog-controls{display:flex;align-items:center;gap:12px;max-width:1280px;margin:24px auto 0;padding:0 2rem}
+#catalog-search{flex:1;background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);font-family:var(--font-body);font-size:14px;padding:10px 16px;border-radius:8px;outline:none;transition:border-color .2s}
+#catalog-search::placeholder{color:var(--text-muted)}
+#catalog-search:focus{border-color:rgba(232,255,71,.3)}
+.catalog-info{font-size:13px;color:var(--text-muted);white-space:nowrap}
+.catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;max-width:1280px;margin:20px auto 0;padding:0 2rem}
+.game-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;transition:background .15s,border-color .15s,transform .15s;cursor:default}
+.game-card:hover{background:var(--bg-card-hover);border-color:var(--border-hover);transform:translateY(-2px)}
+.game-name{font-size:14px;font-weight:600;line-height:1.3;color:var(--text-primary);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.game-price-cat{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.game-price{font-family:var(--font-display);font-size:14px;font-weight:700;color:var(--accent)}
+.game-cat{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--text-muted);background:var(--bg-secondary);padding:2px 7px;border-radius:4px;text-transform:uppercase}
+
+/* LOAD MORE */
+.load-more-wrap{text-align:center;padding:32px 2rem 60px}
+#load-more-btn{background:var(--bg-card);border:1px solid var(--border);color:var(--text-secondary);font-family:var(--font-body);font-size:14px;font-weight:500;padding:12px 32px;border-radius:8px;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+#load-more-btn:hover{background:var(--bg-card-hover);border-color:var(--border-hover);color:var(--text-primary)}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:80px 2rem;color:var(--text-muted)}
+.empty-state svg{width:48px;height:48px;margin:0 auto 16px;display:block;opacity:.3}
+.empty-state h3{font-family:var(--font-display);font-size:24px;font-weight:800;text-transform:uppercase;margin-bottom:8px;color:var(--text-secondary)}
+
+/* LOADING */
+.loading-screen{position:fixed;inset:0;background:var(--bg-primary);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .4s}
+.loading-screen.hidden{opacity:0;pointer-events:none}
+.loading-logo{font-family:var(--font-display);font-size:52px;font-weight:900;letter-spacing:-2px;color:var(--text-primary);text-transform:uppercase}
+.loading-bar-wrap{width:200px;height:2px;background:var(--bg-card);border-radius:1px;overflow:hidden}
+.loading-bar{height:100%;width:0%;background:var(--accent);border-radius:1px;transition:width .3s ease}
+.loading-text{font-size:12px;color:var(--text-muted);letter-spacing:2px;text-transform:uppercase}
+
+/* CART PAGE */
+.cart-page{padding:calc(var(--header-h) + 40px) 2rem 60px;max-width:960px;margin:0 auto}
+.cart-title{font-family:var(--font-display);font-size:48px;font-weight:900;text-transform:uppercase;letter-spacing:-1px;margin-bottom:32px}
+.cart-layout{display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start}
+.cart-items-panel{display:flex;flex-direction:column;gap:0}
+.cart-item{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border);animation:fadeUp .2s ease}
+.cart-item:first-child{border-top:1px solid var(--border)}
+.cart-item-num{font-family:var(--font-display);font-size:20px;font-weight:800;color:var(--text-muted);min-width:32px;text-align:right}
+.cart-item-name{flex:1;font-size:15px;font-weight:500}
+.cart-item-price{font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--accent);white-space:nowrap}
+.btn-remove{background:none;border:1px solid transparent;color:var(--text-muted);cursor:pointer;padding:6px;border-radius:6px;display:flex;align-items:center;transition:color .2s,border-color .2s,background .2s}
+.btn-remove:hover{color:var(--red);border-color:rgba(255,71,87,.3);background:rgba(255,71,87,.06)}
+.btn-remove svg{width:16px;height:16px}
+.cart-sidebar{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:24px;position:sticky;top:calc(var(--header-h) + 20px)}
+.cart-sidebar h3{font-family:var(--font-display);font-size:20px;font-weight:800;text-transform:uppercase;margin-bottom:20px}
+.cart-stat{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--text-secondary)}
+.cart-stat:last-of-type{border-bottom:none;margin-bottom:4px}
+.cart-stat strong{color:var(--text-primary);font-weight:600;font-size:14px}
+.cart-stat.total{margin-top:4px;border-top:1px solid var(--border);padding-top:12px}
+.cart-stat.total strong{color:var(--accent);font-family:var(--font-display);font-size:22px;font-weight:800}
+.cart-stat.discount strong{color:#4caf50}
+.cart-stat.savings strong{color:#ff9800}
+.discount-badge{display:inline-block;background:rgba(76,175,80,.15);border:1px solid rgba(76,175,80,.3);color:#4caf50;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;letter-spacing:1px;margin-bottom:12px}
+.discount-hint{font-size:12px;color:var(--text-muted);margin-bottom:12px}
+.btn-primary{width:100%;background:var(--accent);color:#0a0a0b;font-family:var(--font-display);font-size:16px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;padding:14px;border:none;border-radius:10px;cursor:pointer;transition:opacity .2s,transform .1s;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary:hover{opacity:.9}
+.btn-primary:active{transform:scale(.98)}
+.btn-primary svg{width:18px;height:18px}
+.btn-whatsapp{width:100%;background:#25D366;color:#fff;font-family:var(--font-display);font-size:16px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;padding:14px;border:none;border-radius:10px;cursor:pointer;transition:opacity .2s,transform .1s;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-whatsapp:hover{opacity:.9}
+.btn-whatsapp:active{transform:scale(.98)}
+.btn-whatsapp svg{width:18px;height:18px}
+.btn-danger{width:100%;background:transparent;color:var(--red);font-family:var(--font-body);font-size:13px;font-weight:500;padding:10px;border:1px solid rgba(255,71,87,.2);border-radius:8px;cursor:pointer;transition:background .2s}
+.btn-danger:hover{background:rgba(255,71,87,.08)}
+
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:2000;display:flex;align-items:center;justify-content:center;padding:2rem;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.show{opacity:1;pointer-events:all}
+.modal{background:var(--bg-secondary);border:1px solid var(--border-hover);border-radius:16px;padding:32px;width:100%;max-width:520px;transform:translateY(20px);transition:transform .2s}
+.modal-overlay.show .modal{transform:translateY(0)}
+.modal h2{font-family:var(--font-display);font-size:28px;font-weight:900;text-transform:uppercase;margin-bottom:8px}
+.modal p{font-size:13px;color:var(--text-secondary);margin-bottom:20px}
+.modal label{display:block;font-size:12px;font-weight:600;letter-spacing:1px;color:var(--text-secondary);text-transform:uppercase;margin-bottom:8px}
+.modal input{width:100%;background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);font-family:var(--font-body);font-size:14px;padding:10px 14px;border-radius:8px;outline:none;margin-bottom:16px;transition:border-color .2s}
+.modal input:focus{border-color:rgba(232,255,71,.4)}
+.modal-actions{display:flex;gap:10px;margin-top:4px}
+.btn-modal-save{flex:1;background:var(--accent);color:#0a0a0b;font-family:var(--font-display);font-size:15px;font-weight:800;text-transform:uppercase;padding:12px;border:none;border-radius:8px;cursor:pointer;transition:opacity .2s}
+.btn-modal-save:hover{opacity:.9}
+.btn-modal-cancel{background:var(--bg-card);border:1px solid var(--border);color:var(--text-secondary);font-family:var(--font-body);font-size:14px;padding:12px 20px;border-radius:8px;cursor:pointer;transition:background .2s}
+.btn-modal-cancel:hover{background:var(--bg-card-hover)}
+.modal-code{background:var(--bg-primary);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:16px;font-family:monospace;font-size:12px;color:var(--accent);line-height:1.6;overflow-x:auto;white-space:pre}
+.success-icon{width:56px;height:56px;background:rgba(76,175,80,.15);border:1px solid rgba(76,175,80,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:16px;color:#4caf50}
+.success-icon svg{width:28px;height:28px}
+.dl-actions{display:flex;flex-direction:column;gap:10px}
+.btn-dl-again{width:100%;background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);font-family:var(--font-display);font-size:15px;font-weight:700;text-transform:uppercase;padding:13px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .2s,border-color .2s}
+.btn-dl-again:hover{background:var(--bg-card-hover);border-color:var(--border-hover)}
+.btn-dl-again svg{width:16px;height:16px}
+
+/* DATASOURCE BANNER */
+.datasource-banner{background:var(--accent-dim);border:1px solid rgba(232,255,71,.15);border-radius:10px;padding:14px 20px;display:flex;align-items:center;gap:12px;margin-bottom:24px;font-size:13px;color:var(--text-secondary)}
+.datasource-banner svg{width:18px;height:18px;color:var(--accent);flex-shrink:0}
+.datasource-banner a{color:var(--accent);text-decoration:none;font-weight:500}
+.datasource-banner a:hover{text-decoration:underline}
+.config-btn{margin-left:auto;background:rgba(232,255,71,.15);border:1px solid rgba(232,255,71,.3);color:var(--accent);font-size:12px;font-weight:600;padding:6px 12px;border-radius:6px;cursor:pointer;transition:background .2s;white-space:nowrap}
+.config-btn:hover{background:rgba(232,255,71,.25)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);font-size:13px;font-weight:500;padding:12px 18px;border-radius:10px;z-index:9999;transform:translateY(80px);opacity:0;transition:transform .3s,opacity .3s;display:flex;align-items:center;gap:8px;max-width:300px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0}
+
+/* RESPONSIVE */
+@media(max-width:1024px){.bestsellers-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:768px){
+  nav{display:none}
+  nav.open{display:flex;flex-direction:column;position:fixed;top:var(--header-h);left:0;right:0;background:var(--bg-secondary);border-bottom:1px solid var(--border);padding:12px;z-index:999}
+  .menu-toggle{display:flex;align-items:center}
+  .bestsellers-grid{grid-template-columns:repeat(2,1fr)}
+  .hero h1{font-size:44px}.hero-stats{gap:20px}
+  .catalog-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+  .cart-layout{grid-template-columns:1fr}.cart-sidebar{position:static}.cart-title{font-size:36px}
+  header{padding:0 1rem}.section{padding:40px 1rem}.alpha-nav{padding:24px 1rem 0}
+  .catalog-controls,.catalog-grid{padding:0 1rem}
+  .cart-page{padding:calc(var(--header-h) + 20px) 1rem 40px}
+}
+@media(max-width:480px){
+  .bestsellers-grid{grid-template-columns:repeat(2,1fr)}
+  .catalog-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+  .hero-stats{flex-wrap:wrap;justify-content:center}.modal{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<div class="loading-screen" id="loading-screen">
+  <div class="loading-logo">CROON STORAGE</div>
+  <div class="loading-bar-wrap"><div class="loading-bar" id="loading-bar"></div></div>
+  <div class="loading-text" id="loading-text">Connecting to catalog...</div>
+</div>
+
+<div class="toast" id="toast"><div class="toast-dot"></div><span id="toast-msg"></span></div>
+
+<!-- CONFIG MODAL -->
+<div class="modal-overlay" id="config-modal">
+  <div class="modal">
+    <h2>Setup Data Source</h2>
+    <p>Connect your Google Sheets to power the game catalog. You'll need a Google Apps Script web app URL.</p>
+    <label>Apps Script Web App URL</label>
+    <input type="url" id="cfg-url" placeholder="https://script.google.com/macros/s/.../exec" />
+    <label>WhatsApp Phone Number</label>
+    <input type="tel" id="cfg-wa" placeholder="6285291905700 (country code, no +)" />
+    <p style="margin-bottom:8px;margin-top:-8px;">Your Apps Script should return JSON like:</p>
+    <div class="modal-code">function doGet() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  const data = sheet.getDataRange().getValues();
+  const games = data.slice(1).map(r => ({ name: r[0], category: r[1] }));
+  return ContentService.createTextOutput(JSON.stringify(games))
+    .setMimeType(ContentService.MimeType.JSON);
+}</div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeConfig()">Cancel</button>
+      <button class="btn-modal-save" onclick="saveConfig()">Save &amp; Load</button>
+    </div>
+  </div>
+</div>
+
+<!-- DOWNLOAD SUCCESS MODAL -->
+<div class="modal-overlay" id="download-modal">
+  <div class="modal">
+    <div class="success-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h2>Download Successful!</h2>
+    <p>Your order list has been downloaded. Share the file with admin to proceed with your order.</p>
+    <div class="dl-actions">
+      <button class="btn-dl-again" onclick="doDownloadXLSX()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download Again
+      </button>
+      <button class="btn-whatsapp" onclick="contactAdmin()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        Contact Admin
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <a href="#" class="logo" onclick="showPage('home');return false;">CROON <span>Storage</span></a>
+  <nav id="main-nav">
+    <a href="#" id="nav-home" class="active" onclick="showPage('home');return false;">Home</a>
+    <a href="#" id="nav-catalog" onclick="showPage('catalog');return false;">Catalog</a>
+    <a href="#" id="nav-cart" onclick="showPage('cart');return false;">Cart</a>
+  </nav>
+  <div class="header-right">
+    <button id="cart-btn" onclick="showPage('cart')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      Cart <span id="cart-count">0</span>
+    </button>
+    <button class="menu-toggle" id="menu-toggle" onclick="toggleMenu()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-bg"></div><div class="hero-grid"></div>
+    <p class="hero-eyebrow">Game Collection Catalog</p>
+    <h1>Discover <em>Thousands</em> of Games Ready for Order</h1>
+    <p>Browse our complete game library, build your collection list, and place your order in seconds.</p>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="hero-search" placeholder="Search 1,200+ games..." autocomplete="off" />
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><strong id="stat-total">0</strong><span>Games</span></div>
+      <div class="hero-stat"><strong>26</strong><span>Categories</span></div>
+      <div class="hero-stat"><strong>XLSX</strong><span>Export</span></div>
+      <div class="hero-stat"><strong>WA</strong><span>Order</span></div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="datasource-banner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span>Catalog powered by Google Sheets. <a href="#" onclick="openConfig();return false;">Connect your spreadsheet</a> to load real game data.</span>
+      <button class="config-btn" onclick="openConfig()">Configure</button>
+    </div>
+    <div class="section-header">
+      <h2 class="section-title">Best Sellers</h2>
+      <span class="section-count" id="bs-count">16 Featured</span>
+    </div>
+    <div class="bestsellers-grid" id="bestsellers-grid"></div>
+  </section>
+</div>
+
+<!-- CATALOG -->
+<div class="page" id="page-catalog">
+  <div style="padding-top:20px">
+    <div class="alpha-nav">
+      <div class="alpha-label">Browse by category</div>
+      <div class="alpha-row" id="alpha-row"></div>
+    </div>
+    <div class="catalog-controls" style="margin-top:24px">
+      <input type="text" id="catalog-search" placeholder="Search games..." autocomplete="off" />
+      <span class="catalog-info" id="catalog-info">Loading...</span>
+    </div>
+    <div class="catalog-grid" id="catalog-grid"></div>
+    <div class="load-more-wrap" id="load-more-wrap" style="display:none">
+      <button id="load-more-btn" onclick="loadMore()">Load More Games</button>
+    </div>
+    <div class="empty-state" id="catalog-empty" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <h3>No Games Found</h3>
+      <p>Try a different search or category.</p>
+    </div>
+  </div>
+</div>
+
+<!-- CART -->
+<div class="page" id="page-cart">
+  <div class="cart-page">
+    <h1 class="cart-title">Your Cart</h1>
+    <div id="cart-empty-state" class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+      <h3>Cart is Empty</h3>
+      <p>Browse the catalog and add games to your cart.</p>
+    </div>
+    <div class="cart-layout" id="cart-layout" style="display:none">
+      <div class="cart-items-panel" id="cart-items"></div>
+      <div class="cart-sidebar">
+        <h3>Order Summary</h3>
+        <div class="cart-stat">Total Games <strong id="sb-count">0</strong></div>
+        <div class="cart-stat">Subtotal <strong id="sb-subtotal">Rp0</strong></div>
+        <div class="cart-stat discount">Discount <strong id="sb-discount">-</strong></div>
+        <div class="cart-stat savings">You Save <strong id="sb-savings">Rp0</strong></div>
+        <div class="cart-stat total">Final Total <strong id="sb-total">Rp0</strong></div>
+        <div id="discount-info" style="margin-bottom:8px"></div>
+        <button class="btn-primary" onclick="downloadXLSX()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download Recipt
+        </button>
+        
+        <button class="btn-primary" onclick="orderWhatsApp()">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          Order Now
+        </button>
+        <button class="btn-danger" onclick="clearCart()">Clear Cart</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+
+/* ============================================================
+   SECTION A -- MANUALLY UPDATED BY DEVELOPER
+   Edit prices, bestsellers, discounts, WA number, thumbnails
+   ============================================================ */
+
+var ADMIN = {
+  waNumber: '6285291905700'
+};
+
+var PRICING = {
+  bestSeller: 10000,
+  regular:    5000
+};
+
+var DISCOUNT_RULES = [
+  { minQty:  1, maxQty:  4, pct: 0    },
+  { minQty:  5, maxQty:  9, pct: 0.15 },
+  { minQty: 10, maxQty: 19, pct: 0.25 },
+  { minQty: 20, maxQty: 9999, pct: 0.50 }
+];
+
+var BESTSELLERS = [
+  'GTA V',
+  'Red Dead Redemption 2',
+  'Cyberpunk 2077',
+  'Elden Ring',
+  'Hogwarts Legacy',
+  "Baldur's Gate 3",
+  'Marvel Spider-Man 2',
+  'The Witcher 3',
+  'Terraria',
+  'Stardew Valley',
+  'Palworld',
+  'Persona 5 Royal',
+  'Sekiro Shadows Die Twice',
+  'Death Stranding',
+  'Hades',
+  'Hollow Knight'
+];
+
+var THUMBNAILS = {
+  'GTA V':                    'images/bestsellers/gta-v.jpg',
+  'Red Dead Redemption 2':    'images/bestsellers/rdr.webp',
+  'Cyberpunk 2077':           'images/bestsellers/cyberpunk.jpg',
+  'Elden Ring':               'images/bestsellers/elden.jpg',
+  'Hogwarts Legacy':          'images/bestsellers/hogwarts.jpg',
+  "Baldur's Gate 3":          'images/bestsellers/baldur-gate-3.jpg',
+  'Marvel Spider-Man 2':      'images/bestsellers/marvel-spiderman-2.jpg',
+  'The Witcher 3':            'images/bestsellers/the-witcher-3.jpg',
+  'Terraria':                 'images/bestsellers/terraria.jpg',
+  'Stardew Valley':           'images/bestsellers/stardew.jpg',
+  'Palworld':                 'images/bestsellers/palworld.jpg',
+  'Persona 5 Royal':          'images/bestsellers/persona-5.jpg',
+  'Sekiro Shadows Die Twice': 'images/bestsellers/sekiro.jpg',
+  'Death Stranding':          'images/bestsellers/death-tranding.jpg',
+  'Hades':                    'images/bestsellers/hades.jpg',
+  'Hollow Knight':            'images/bestsellers/hollow-knight.jpg'
+};
+
+/* ============================================================
+   SECTION B -- CORE SYSTEM
+   ============================================================ */
+
+var CONFIG_KEY = 'vault_config';
+var CART_KEY   = 'vault_cart';
+
+var config = {};
+try { config = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}'); } catch(e) {}
+if (!config.waNumber) config.waNumber = ADMIN.waNumber;
+if (!config.apiUrl)   config.apiUrl   = '';
+
+var allGames      = [];
+var filteredGames = [];
+var cart          = [];
+var currentAlpha  = 'ALL';
+var currentSearch = '';
+var displayedCount = 0;
+var PAGE_SIZE      = 60;
+
+var BESTSELLERS_SET = {};
+BESTSELLERS.forEach(function(n){ BESTSELLERS_SET[n] = true; });
+
+try { cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch(e) { cart = []; }
+
+// Pricing
+function getGamePrice(name) {
+  return BESTSELLERS_SET[name] ? PRICING.bestSeller : PRICING.regular;
+}
+
+// Discount engine
+function getDiscountRule(qty) {
+  for (var i = DISCOUNT_RULES.length - 1; i >= 0; i--) {
+    if (qty >= DISCOUNT_RULES[i].minQty && qty <= DISCOUNT_RULES[i].maxQty) {
+      return DISCOUNT_RULES[i];
+    }
+  }
+  return { pct: 0 };
+}
+
+function calcCartSummary() {
+  var subtotal = 0;
+  for (var i = 0; i < cart.length; i++) {
+    subtotal += getGamePrice(cart[i].name);
+  }
+  var rule        = getDiscountRule(cart.length);
+  var discountAmt = Math.round(subtotal * rule.pct);
+  var total       = subtotal - discountAmt;
+  return { subtotal: subtotal, discountPct: rule.pct, discountAmt: discountAmt, total: total, qty: cart.length };
+}
+
+// Cart
+function saveCart() {
+  localStorage.setItem(CART_KEY, JSON.stringify(cart));
+}
+
+function isInCart(name) {
+  for (var i = 0; i < cart.length; i++) {
+    if (cart[i].name === name) return true;
+  }
+  return false;
+}
+
+function toggleCart(name, category) {
+  if (isInCart(name)) {
+    cart = cart.filter(function(c){ return c.name !== name; });
+  } else {
+    cart.push({ name: name, category: category });
+    showToast('"' + name + '" added to cart');
+  }
+  saveCart();
+  updateCartUI();
+  syncButtonsForGame(name);
+}
+
+function removeFromCart(name) {
+  cart = cart.filter(function(c){ return c.name !== name; });
+  saveCart();
+  updateCartUI();
+  renderCart();
+  syncButtonsForGame(name);
+}
+
+function clearCart() {
+  if (cart.length === 0) return;
+  if (!confirm('Clear all ' + cart.length + ' games from cart?')) return;
+  var names = cart.map(function(c){ return c.name; });
+  cart = [];
+  saveCart();
+  updateCartUI();
+  renderCart();
+  names.forEach(function(n){ syncButtonsForGame(n); });
+}
+
+function syncButtonsForGame(name) {
+  var inCart = isInCart(name);
+  var cards = document.querySelectorAll('.game-card, .bs-card');
+  for (var i = 0; i < cards.length; i++) {
+    if (cards[i].dataset.name === name) {
+      var btn = cards[i].querySelector('.btn-add');
+      if (btn) setButtonState(btn, inCart);
+    }
+  }
+}
+
+function setButtonState(btn, inCart) {
+  if (inCart) {
+    btn.classList.add('added');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/><\/svg> Added';
+  } else {
+    btn.classList.remove('added');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/><\/svg> Add to Cart';
+  }
+}
+
+// Excel export
+function doDownloadXLSX() {
+  if (cart.length === 0) { showToast('Cart is empty!'); return; }
+  var summary = calcCartSummary();
+  var data = [['No', 'Game Name', 'Price']];
+  for (var i = 0; i < cart.length; i++) {
+    data.push([i + 1, cart[i].name, getGamePrice(cart[i].name)]);
+  }
+  data.push(['', '', '']);
+  data.push(['', 'Subtotal', summary.subtotal]);
+  if (summary.discountPct > 0) {
+    data.push(['', 'Discount (' + Math.round(summary.discountPct * 100) + '%)', -summary.discountAmt]);
+  }
+  data.push(['', 'Final Total', summary.total]);
+  var ws = XLSX.utils.aoa_to_sheet(data);
+  ws['!cols'] = [{wch:6},{wch:40},{wch:14}];
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Order List');
+  var date = new Date().toISOString().slice(0,10);
+  XLSX.writeFile(wb, 'vault_order_' + date + '.xlsx');
+}
+
+function downloadXLSX() {
+  if (cart.length === 0) { showToast('Cart is empty!'); return; }
+  doDownloadXLSX();
+  document.getElementById('download-modal').classList.add('show');
+}
+
+function contactAdmin() {
+  var summary = calcCartSummary();
+  var lines = '';
+  for (var i = 0; i < cart.length; i++) {
+    lines += (i + 1) + '. ' + cart[i].name + ' - ' + formatCurrency(getGamePrice(cart[i].name)) + '\n';
+  }
+  var msg = 'Hello Admin,\n\nI have downloaded my order list and would like to proceed with the order.\n\n';
+  msg += 'Order Details:\n' + lines + '\n';
+  msg += 'Subtotal: ' + formatCurrency(summary.subtotal) + '\n';
+  if (summary.discountPct > 0) {
+    msg += 'Discount (' + Math.round(summary.discountPct * 100) + '%): -' + formatCurrency(summary.discountAmt) + '\n';
+  }
+  msg += 'Final Total: ' + formatCurrency(summary.total) + '\n\nThank you.';
+  var waNum = config.waNumber || ADMIN.waNumber;
+  window.open('https://wa.me/' + waNum + '?text=' + encodeURIComponent(msg), '_blank');
+  document.getElementById('download-modal').classList.remove('show');
+}
+
+// Google Sheets fetch
+function fetchFromSheets(url) {
+  return fetch(url)
+    .then(function(res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(function(data) {
+      allGames = data
+        .map(function(d) {
+          return {
+            name:     d.name     || d['Game Folder'] || d.game || '',
+            category: d.category || d['Category Folder'] || d.cat || '?'
+          };
+        })
+        .filter(function(g){ return g.name !== ''; });
+    });
+}
+
+// Search & filter
+function applyFilters() {
+  var q = currentSearch.toLowerCase();
+  filteredGames = allGames.filter(function(g) {
+    var matchAlpha  = currentAlpha === 'ALL' || g.category === currentAlpha;
+    var matchSearch = !q || g.name.toLowerCase().indexOf(q) !== -1;
+    return matchAlpha && matchSearch;
+  });
+  displayedCount = 0;
+  var grid = document.getElementById('catalog-grid');
+  grid.innerHTML = '';
+  document.getElementById('catalog-empty').style.display = 'none';
+  document.getElementById('load-more-wrap').style.display = 'none';
+  if (filteredGames.length === 0) {
+    document.getElementById('catalog-empty').style.display = 'block';
+    document.getElementById('catalog-info').textContent = '0 games';
+    return;
+  }
+  document.getElementById('catalog-info').textContent = filteredGames.length.toLocaleString() + ' games';
+  renderNextBatch();
+}
+
+function renderNextBatch() {
+  var grid  = document.getElementById('catalog-grid');
+  var batch = filteredGames.slice(displayedCount, displayedCount + PAGE_SIZE);
+  var frag  = document.createDocumentFragment();
+  for (var i = 0; i < batch.length; i++) {
+    frag.appendChild(createGameCard(batch[i]));
+  }
+  grid.appendChild(frag);
+  displayedCount += batch.length;
+  var wrap = document.getElementById('load-more-wrap');
+  if (displayedCount < filteredGames.length) {
+    wrap.style.display = 'block';
+    document.getElementById('load-more-btn').textContent =
+      'Load More -- ' + (filteredGames.length - displayedCount) + ' remaining';
+  } else {
+    wrap.style.display = 'none';
+  }
+}
+
+function loadMore() { renderNextBatch(); }
+
+/* ============================================================
+   SECTION C -- UI RENDERING
+   ============================================================ */
+
+// Create catalog card (no thumbnail)
+function createGameCard(game) {
+  var inCart = isInCart(game.name);
+  var price  = getGamePrice(game.name);
+
+  var card = document.createElement('div');
+  card.className = 'game-card';
+  card.dataset.name = game.name;
+
+  var nameEl = document.createElement('div');
+  nameEl.className = 'game-name';
+  nameEl.textContent = game.name;
+
+  var rowEl = document.createElement('div');
+  rowEl.className = 'game-price-cat';
+
+  var priceEl = document.createElement('span');
+  priceEl.className = 'game-price';
+  priceEl.textContent = formatCurrency(price);
+
+  var catEl = document.createElement('span');
+  catEl.className = 'game-cat';
+  catEl.textContent = game.category;
+
+  rowEl.appendChild(priceEl);
+  rowEl.appendChild(catEl);
+
+  var btn = document.createElement('button');
+  btn.className = 'btn-add' + (inCart ? ' added' : '');
+  setButtonState(btn, inCart);
+  btn.addEventListener('click', (function(n, c){ return function(){ toggleCart(n, c); }; })(game.name, game.category));
+
+  card.appendChild(nameEl);
+  card.appendChild(rowEl);
+  card.appendChild(btn);
+  return card;
+}
+
+// Build best sellers grid
+function buildBestSellers() {
+  var grid = document.getElementById('bestsellers-grid');
+  grid.innerHTML = '';
+
+  for (var i = 0; i < BESTSELLERS.length; i++) {
+    var name     = BESTSELLERS[i];
+    var game     = null;
+    for (var j = 0; j < allGames.length; j++) {
+      if (allGames[j].name === name) { game = allGames[j]; break; }
+    }
+    if (!game) game = { name: name, category: '' };
+
+    var inCart    = isInCart(name);
+    var thumbSrc  = THUMBNAILS[name] || '';
+    var initial   = name[0].toUpperCase();
+
+    var card = document.createElement('div');
+    card.className = 'bs-card';
+    card.dataset.name = name;
+
+    // Thumb
+    var thumbDiv = document.createElement('div');
+    thumbDiv.className = 'bs-thumb';
+
+    var fallbackDiv = document.createElement('div');
+    fallbackDiv.className = 'bs-thumb-fallback';
+    fallbackDiv.textContent = initial;
+
+    if (thumbSrc) {
+      var img = document.createElement('img');
+      img.src = thumbSrc;
+      img.alt = name;
+      img.loading = 'lazy';
+      img.onerror = function(){ this.style.display = 'none'; this.nextSibling.style.display = 'flex'; };
+      fallbackDiv.style.display = 'none';
+      thumbDiv.appendChild(img);
+    }
+    thumbDiv.appendChild(fallbackDiv);
+
+    var badge = document.createElement('span');
+    badge.className = 'bs-badge';
+    badge.textContent = 'Best Seller';
+    thumbDiv.appendChild(badge);
+
+    // Body
+    var body = document.createElement('div');
+    body.className = 'bs-body';
+
+    var titleEl = document.createElement('div');
+    titleEl.className = 'bs-title';
+    titleEl.title = name;
+    titleEl.textContent = name;
+
+    var priceEl = document.createElement('div');
+    priceEl.className = 'bs-price';
+    priceEl.textContent = formatCurrency(PRICING.bestSeller);
+
+    var btn = document.createElement('button');
+    btn.className = 'btn-add' + (inCart ? ' added' : '');
+    setButtonState(btn, inCart);
+    btn.addEventListener('click', (function(n, c){ return function(){ toggleCart(n, c); }; })(name, game.category));
+
+    body.appendChild(titleEl);
+    body.appendChild(priceEl);
+    body.appendChild(btn);
+
+    card.appendChild(thumbDiv);
+    card.appendChild(body);
+    grid.appendChild(card);
+  }
+  document.getElementById('bs-count').textContent = BESTSELLERS.length + ' Featured';
+}
+
+// Render cart
+function renderCart() {
+  var items      = document.getElementById('cart-items');
+  var emptyState = document.getElementById('cart-empty-state');
+  var layout     = document.getElementById('cart-layout');
+  items.innerHTML = '';
+
+  if (cart.length === 0) {
+    emptyState.style.display = 'block';
+    layout.style.display = 'none';
+    return;
+  }
+  emptyState.style.display = 'none';
+  layout.style.display = 'grid';
+
+  for (var i = 0; i < cart.length; i++) {
+    var game  = cart[i];
+    var price = getGamePrice(game.name);
+
+    var row = document.createElement('div');
+    row.className = 'cart-item';
+
+    var numEl = document.createElement('span');
+    numEl.className = 'cart-item-num';
+    numEl.textContent = (i + 1 < 10 ? '0' : '') + (i + 1);
+
+    var nameEl = document.createElement('div');
+    nameEl.className = 'cart-item-name';
+    nameEl.textContent = game.name;
+
+    var priceEl = document.createElement('span');
+    priceEl.className = 'cart-item-price';
+    priceEl.textContent = formatCurrency(price);
+
+    var rmBtn = document.createElement('button');
+    rmBtn.className = 'btn-remove';
+    rmBtn.title = 'Remove';
+    rmBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/><\/svg>';
+    rmBtn.addEventListener('click', (function(n){ return function(){ removeFromCart(n); }; })(game.name));
+
+    row.appendChild(numEl);
+    row.appendChild(nameEl);
+    row.appendChild(priceEl);
+    row.appendChild(rmBtn);
+    items.appendChild(row);
+  }
+  renderSummary();
+}
+
+// Render summary sidebar
+function renderSummary() {
+  var s = calcCartSummary();
+  document.getElementById('sb-count').textContent    = s.qty;
+  document.getElementById('sb-subtotal').textContent = formatCurrency(s.subtotal);
+  document.getElementById('sb-total').textContent    = formatCurrency(s.total);
+
+  var discEl  = document.getElementById('sb-discount');
+  var saveEl  = document.getElementById('sb-savings');
+  var infoEl  = document.getElementById('discount-info');
+
+  if (s.discountPct > 0) {
+    discEl.textContent = Math.round(s.discountPct * 100) + '%';
+    saveEl.textContent = formatCurrency(s.discountAmt);
+    infoEl.innerHTML   = '<div class="discount-badge">' + Math.round(s.discountPct * 100) + '% DISCOUNT APPLIED<\/div>';
+  } else {
+    discEl.textContent = '-';
+    saveEl.textContent = formatCurrency(0);
+    var next = null;
+    for (var i = 0; i < DISCOUNT_RULES.length; i++) {
+      if (DISCOUNT_RULES[i].pct > 0 && s.qty < DISCOUNT_RULES[i].minQty) { next = DISCOUNT_RULES[i]; break; }
+    }
+    if (next) {
+      var needed = next.minQty - s.qty;
+      infoEl.innerHTML = '<div class="discount-hint">Add ' + needed + ' more game' + (needed > 1 ? 's' : '') + ' for ' + Math.round(next.pct * 100) + '% discount!<\/div>';
+    } else {
+      infoEl.innerHTML = '';
+    }
+  }
+}
+
+/* ============================================================
+   SECTION D -- UTILITY FUNCTIONS
+   ============================================================ */
+
+function formatCurrency(amount) {
+  return 'Rp' + amount.toLocaleString('id-ID');
+}
+
+function updateCartUI() {
+  var countEl = document.getElementById('cart-count');
+  var n = cart.length;
+  countEl.textContent = n;
+  if (n > 0) countEl.classList.add('show');
+  else        countEl.classList.remove('show');
+}
+
+var toastTimer;
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2800);
+}
+
+function updateLoadingBar(pct, msg) {
+  document.getElementById('loading-bar').style.width = pct + '%';
+  document.getElementById('loading-text').textContent = msg;
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+
+function showPage(name) {
+  var pages = document.querySelectorAll('.page');
+  for (var i = 0; i < pages.length; i++) pages[i].classList.remove('active');
+  document.getElementById('page-' + name).classList.add('active');
+  var links = document.querySelectorAll('nav a');
+  for (var i = 0; i < links.length; i++) links[i].classList.remove('active');
+  var navEl = document.getElementById('nav-' + name);
+  if (navEl) navEl.classList.add('active');
+  document.getElementById('main-nav').classList.remove('open');
+  window.scrollTo(0, 0);
+  if (name === 'cart') renderCart();
+}
+
+function toggleMenu() {
+  document.getElementById('main-nav').classList.toggle('open');
+}
+
+function buildAlphaNav() {
+  var cats = ['ALL','1-9','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'];
+  var row  = document.getElementById('alpha-row');
+  cats.forEach(function(c) {
+    var btn = document.createElement('button');
+    btn.className   = 'alpha-btn' + (c === 'ALL' ? ' active' : '');
+    btn.textContent = c;
+    btn.addEventListener('click', (function(cat){ return function() {
+      var btns = document.querySelectorAll('.alpha-btn');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+      this.classList.add('active');
+      currentAlpha  = cat;
+      currentSearch = '';
+      document.getElementById('catalog-search').value = '';
+      applyFilters();
+    }; })(c));
+    row.appendChild(btn);
+  });
+}
+
+/* ============================================================
+   CONFIG MODAL
+   ============================================================ */
+
+function openConfig() {
+  document.getElementById('cfg-url').value = config.apiUrl || '';
+  document.getElementById('cfg-wa').value  = config.waNumber || '';
+  document.getElementById('config-modal').classList.add('show');
+}
+function closeConfig() {
+  document.getElementById('config-modal').classList.remove('show');
+}
+function saveConfig() {
+  var url = document.getElementById('cfg-url').value.trim();
+  var wa  = document.getElementById('cfg-wa').value.trim();
+  config.apiUrl   = url;
+  config.waNumber = wa || ADMIN.waNumber;
+  localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+  closeConfig();
+
+  if (url) {
+    document.getElementById('loading-screen').classList.remove('hidden');
+    updateLoadingBar(20, 'Fetching data from Sheets...');
+    fetchFromSheets(url)
+      .then(function() {
+        allGames.sort(function(a,b){ return a.name.localeCompare(b.name); });
+        document.getElementById('stat-total').textContent = allGames.length.toLocaleString();
+        buildBestSellers();
+        applyFilters();
+        updateLoadingBar(100, 'Done!');
+        setTimeout(function() {
+          document.getElementById('loading-screen').classList.add('hidden');
+          showToast('Catalog updated from Google Sheets!');
+        }, 400);
+      })
+      .catch(function(err) {
+        document.getElementById('loading-screen').classList.add('hidden');
+        showToast('Failed to load: ' + err.message + '. Check your Apps Script URL and CORS settings.');
+      });
+  } else {
+    showToast('Settings saved.');
+  }
+}
+
+document.getElementById('config-modal').addEventListener('click', function(e){
+  if (e.target === e.currentTarget) closeConfig();
+});
+document.getElementById('download-modal').addEventListener('click', function(e){
+  if (e.target === e.currentTarget) document.getElementById('download-modal').classList.remove('show');
+});
+
+/* ============================================================
+   WHATSAPP ORDER
+   ============================================================ */
+
+function orderWhatsApp() {
+  if (cart.length === 0) { showToast('Cart is empty!'); return; }
+  var summary = calcCartSummary();
+  var lines = '';
+  for (var i = 0; i < cart.length; i++) {
+    lines += (i + 1) + '. ' + cart[i].name + ' -- ' + formatCurrency(getGamePrice(cart[i].name)) + '\n';
+  }
+  var msg = 'Hello Admin,\n\nI would like to place an order:\n\n' + lines +
+    '\nSubtotal: ' + formatCurrency(summary.subtotal) + '\n';
+  if (summary.discountPct > 0) {
+    msg += 'Discount (' + Math.round(summary.discountPct * 100) + '%): -' + formatCurrency(summary.discountAmt) + '\n';
+  }
+  msg += 'Final Total: ' + formatCurrency(summary.total) + '\n\nThank you.';
+  var waNum = config.waNumber || ADMIN.waNumber;
+  window.open('https://wa.me/' + waNum + '?text=' + encodeURIComponent(msg), '_blank');
+}
+
+/* ============================================================
+   SAMPLE DATA
+   ============================================================ */
+
+var SAMPLE_GAMES = (function() {
+  var named = [
+    {name:'7 Days to Die',category:'1-9'},{name:'Among Us',category:'A'},
+    {name:"Assassin's Creed Valhalla",category:'A'},{name:'Apex Legends',category:'A'},
+    {name:"Baldur's Gate 3",category:'B'},{name:'Batman Arkham Knight',category:'B'},
+    {name:'Borderlands 3',category:'B'},{name:'Battlefield 2042',category:'B'},
+    {name:'Call of Duty Modern Warfare II',category:'C'},{name:'Cyberpunk 2077',category:'C'},
+    {name:'Control',category:'C'},{name:'Cuphead',category:'C'},
+    {name:'Dead by Daylight',category:'D'},{name:'Death Stranding',category:'D'},
+    {name:'Dying Light 2',category:'D'},{name:'Disco Elysium',category:'D'},
+    {name:'Elden Ring',category:'E'},{name:'EA Sports FC 24',category:'E'},
+    {name:'Escape from Tarkov',category:'E'},{name:'Fallout 76',category:'F'},
+    {name:'Far Cry 6',category:'F'},{name:'Forza Horizon 5',category:'F'},
+    {name:'FIFA 23',category:'F'},{name:'Ghost of Tsushima',category:'G'},
+    {name:'GTA V',category:'G'},{name:'Ghostrunner',category:'G'},
+    {name:'Grounded',category:'G'},{name:'Hades',category:'H'},
+    {name:'Hogwarts Legacy',category:'H'},{name:'Hollow Knight',category:'H'},
+    {name:'Hunt Showdown',category:'H'},{name:'It Takes Two',category:'I'},
+    {name:'Inside',category:'I'},{name:'Injustice 2',category:'I'},
+    {name:'Jedi Fallen Order',category:'J'},{name:'Just Cause 4',category:'J'},
+    {name:'Kingdom Come Deliverance',category:'K'},{name:'Kenshi',category:'K'},
+    {name:'Last of Us Part I',category:'L'},{name:'Lies of P',category:'L'},
+    {name:'Little Nightmares 2',category:'L'},{name:'Monster Hunter World',category:'M'},
+    {name:'Marvel Spider-Man 2',category:'M'},{name:'Mass Effect Legendary',category:'M'},
+    {name:'Minecraft',category:'M'},{name:"No Man's Sky",category:'N'},
+    {name:'Nioh 2',category:'N'},{name:'Outer Wilds',category:'O'},
+    {name:'Ori and the Will of the Wisps',category:'O'},{name:'Palworld',category:'P'},
+    {name:'Portal 2',category:'P'},{name:'Persona 5 Royal',category:'P'},
+    {name:'PUBG Battlegrounds',category:'P'},{name:'Red Dead Redemption 2',category:'R'},
+    {name:'Resident Evil Village',category:'R'},{name:'Risk of Rain 2',category:'R'},
+    {name:'Rust',category:'R'},{name:'Sekiro Shadows Die Twice',category:'S'},
+    {name:'Subnautica',category:'S'},{name:'Stardew Valley',category:'S'},
+    {name:'Sifu',category:'S'},{name:'Terraria',category:'T'},
+    {name:'The Witcher 3',category:'T'},{name:'Titanfall 2',category:'T'},
+    {name:'Total War Warhammer III',category:'T'},{name:'Uncharted 4',category:'U'},
+    {name:'Undertale',category:'U'},{name:'Valheim',category:'V'},
+    {name:'Valorant',category:'V'},{name:'Vampire Survivors',category:'V'},
+    {name:'What Remains of Edith Finch',category:'W'},{name:'Wingspan',category:'W'},
+    {name:'Xenoblade Chronicles 3',category:'X'},{name:'Yakuza Like a Dragon',category:'Y'},
+    {name:'Zelda Tears of the Kingdom',category:'Z'},{name:'Zero Dawn',category:'Z'}
+  ];
+  var extras = [
+    ['Action',30,'A'],['Battle',25,'B'],['Combat',20,'C'],['Defense',18,'D'],
+    ['Epic',15,'E'],['Fantasy',20,'F'],['Grand',22,'G'],['Hero',18,'H'],
+    ['Indie',12,'I'],['Journey',10,'J'],['Kingdom',8,'K'],['Legacy',14,'L'],
+    ['Mystic',25,'M'],['Nature',12,'N'],['Open World',8,'O'],['Puzzle',18,'P'],
+    ['Quest',6,'Q'],['Roguelike',20,'R'],['Strategy',28,'S'],['Tactical',20,'T'],
+    ['Ultra',8,'U'],['Venture',15,'V'],['Warrior',10,'W'],['Xeno',6,'X'],
+    ['Year',6,'Y'],['Zone',8,'Z']
+  ];
+  var gen = [];
+  extras.forEach(function(e){
+    for (var i = 1; i <= e[1]; i++) gen.push({name: e[0] + ' Game ' + i, category: e[2]});
+  });
+  for (var i = 1; i <= 15; i++) {
+    var labels = ['Days','Hours','Seconds','Minutes'];
+    gen.push({name: (i+9) + ' ' + labels[i % 4] + ' Game', category: '1-9'});
+  }
+  return named.concat(gen);
+})();
+
+/* ============================================================
+   INIT
+   ============================================================ */
+
+window.addEventListener('DOMContentLoaded', function() {
+  updateLoadingBar(10, 'Initializing...');
+  buildAlphaNav();
+  updateCartUI();
+
+  var heroDebounce;
+  document.getElementById('hero-search').addEventListener('input', function(e) {
+    clearTimeout(heroDebounce);
+    var val = e.target.value;
+    heroDebounce = setTimeout(function() {
+      var q = val.trim();
+      if (q.length > 0) {
+        showPage('catalog');
+        document.getElementById('catalog-search').value = q;
+        currentSearch = q;
+        applyFilters();
+      }
+    }, 300);
+  });
+
+  document.getElementById('catalog-search').addEventListener('input', function(e) {
+    clearTimeout(heroDebounce);
+    var val = e.target.value;
+    heroDebounce = setTimeout(function() {
+      currentSearch = val.trim();
+      currentAlpha  = 'ALL';
+      var btns = document.querySelectorAll('.alpha-btn');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+      var allBtn = document.querySelector('.alpha-btn');
+      if (allBtn) allBtn.classList.add('active');
+      applyFilters();
+    }, 250);
+  });
+
+  updateLoadingBar(40, 'Loading games...');
+
+  function finish() {
+    allGames.sort(function(a,b){ return a.name.localeCompare(b.name); });
+    document.getElementById('stat-total').textContent = allGames.length.toLocaleString();
+    updateLoadingBar(80, 'Building catalog...');
+    buildBestSellers();
+    applyFilters();
+    updateLoadingBar(100, 'Ready!');
+    setTimeout(function(){
+      document.getElementById('loading-screen').classList.add('hidden');
+    }, 400);
+  }
+
+  if (config.apiUrl) {
+    fetchFromSheets(config.apiUrl)
+      .then(finish)
+      .catch(function() {
+        allGames = SAMPLE_GAMES;
+        finish();
+      });
+  } else {
+    allGames = SAMPLE_GAMES;
+    setTimeout(finish, 600);
+  }
+});
+
+</script>
+</body>
+</html>
